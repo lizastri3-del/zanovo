@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ud4ZSGaemLJ27RlLtzpP4JMEW6cbkRm1qD1F4imx0cs=' https://telegram.org/js/telegram-web-app.js; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YIrOOOTW2CkSKk7HwfY699QkepJDyujiaaKUk+Q9C/Y=' https://telegram.org/js/telegram-web-app.js; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://telegramapps.rest/zanovo/v1; form-action 'none'; base-uri 'none'">
 <script id="telegram-sdk" async src="https://telegram.org/js/telegram-web-app.js?65"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11142f">
@@ -1561,7 +1561,7 @@ body .modal #toasts{bottom:calc(14px + var(--mini-end))}
 <noscript>Чтобы сыграть, включи JavaScript в браузере.</noscript>
 <script>
 'use strict';
-const SERVICE_URL="";
+const SERVICE_URL="https://telegramapps.rest/zanovo";
 // Only the public Mini App has this adapter. Ordinary play needs no identity.
 // A signed proof is read only after consent for the separate online service.
 const Mini=(()=>{
@@ -13145,6 +13145,7 @@ function help(){
       ['tree','Продолжи за ребёнка','В финале посмотри «Фильм о жизни». Из последнего кадра можно вернуться к важному выбору. Если у героя есть дети, нажми «Следующее поколение». Родные, внешность и часть имущества связывают разные жизни. Ограничения на число поколений нет.'],
       ['target','Придумай испытание','В главном меню нажми «Свой вызов». Выбери цель, срок и условия рождения, затем отправь ссылку другу. Вы начнёте с одного и того же героя. В «Достижениях» есть профиль, рекорды и коллекции.'],
       ['globe','Обменивайся ходами','«Общие миры» → «Создать мир» → «Пригласить». Отправь другу ссылку. Выберите ход, передайте открытку и откройте ответ в исходной истории. За год можно сделать один такой ход. Входящие хранятся на устройстве. Рейтинг друзей составляется по присланным результатам.'],
+      ...(SERVICE_URL&&Mini?.hosted?[['people','Сыграй онлайн','Открой «Общие миры» → «Онлайн · миры и рейтинг». После входа создай мир и пригласи друзей. В смартфоне героя нажимай «Обновить мир», чтобы передать ходы и получить предложения. В «Жизни дня» можно добровольно опубликовать результат после завершения истории.']]:[]),
       ['people','Сыграй вдвоём','Два игрока начинают с одинаковым героем, затем по очереди определяют его жизнь. Сравнить разные пути можно в любой момент. '+(Mini?'Передавайте устройство друг другу после решения.':'Для двух устройств есть отдельная локальная комната.')],
       ['save','Сохрани историю',Mini?'Автосохранение работает на этом устройстве. В «Моих жизнях» скачай архив или выбери «Перенос текстом». В поддерживаемых клиентах открой «Облако Telegram» и сохрани копию вручную. Восстановление добавит истории к текущим. Повторный импорт создаст дубликаты.':'Ходы автоматически сохраняются в браузере. В «Моих жизнях» можно скачать архив и восстановить его на другом устройстве. Игра доступна без аккаунта.']
     ].map(([ic,title,text],n)=>`<section><div class="medal">${I(ic,22)}</div><div><h3>${n+1}. ${title}</h3><p>${text}</p></div></section>`).join('')}
@@ -14721,7 +14722,8 @@ const Device=(()=>{
 // Small, versioned share codes. Decoding can only show a preview. Starting a
 // life or accepting an action always requires a second, explicit player gesture.
 const Links=(()=>{
-  const tg='https://t.me/zanovogramapp?startapp=',web='https://lizastri3-del.github.io/zanovo/?start=';
+  const tg='https://t.me/zanovogramapp?startapp=';
+  const web=(location.origin==='https://telegramapps.rest'?location.origin:'https://lizastri3-del.github.io')+'/zanovo/?start=';
   const bad=()=>{throw Error('Не удалось прочитать приглашение. Проверь ссылку целиком.')};
   function encode(fields){
     const bytes=new TextEncoder().encode(JSON.stringify(fields));
@@ -14885,11 +14887,11 @@ const Links=(()=>{
   function lobby(){
     const active=Shelf.records.filter(r=>r.cfg.shared&&!r.cfg.city&&!r.summary.finished);
     show('world-lobby','Играть с друзьями',`
-      <p class="copy">Один календарь, разные судьбы. Создай мир и поделись приглашением. В смартфоне героя открой «Общий мир», чтобы отправить ход через Telegram.</p>${Online.lobby()}
+      <p class="copy">Один календарь, разные судьбы. ${SERVICE_URL&&Mini?.hosted?'В онлайне ты получаешь ходы друзей по кнопке «Обновить мир». Можно также играть по открыткам без входа.':'Создай мир и поделись приглашением. В смартфоне героя открой «Общий мир», чтобы отправить ход через Telegram.'}</p>${Online.lobby()}
       <p class="group-label">Игра по открыткам</p>
       <div class="options gap-top">${active.slice(0,8).map(r=>optionRow('world-resume:'+r.id,'globe',storyName(r)+' · '+W.years(r.summary.age),'Мир '+r.cfg.shared)).join('')}</div>
       <p class="small">Друзья могут играть в разное время. Обмен добровольный: каждый принимает открытку в своём мире и передаёт ответ. Публичного списка игроков нет.</p>
-      ${btn('paste-invite','Вставить приглашение','mail','btn soft fill gap-top')}`,{icon:'people',bottom:btn('create-world','Создать мир','plus','btn primary fill')});
+      ${btn('paste-invite','Вставить приглашение','mail','btn soft fill gap-top')}`,{icon:'people',bottom:btn('create-world',SERVICE_URL&&Mini?.hosted?'Создать мир по открыткам':'Создать мир','plus','btn primary fill')});
   }
   function paste(){
     show('paste-invite','Открыть приглашение',`<label class="field"><span>Ссылка или код из «Заново»</span><textarea rows="4" id="invite-value" maxlength="800" placeholder="https://t.me/zanovogramapp?startapp=…"></textarea></label>`,
@@ -14958,7 +14960,7 @@ const Online=(()=>{
       <h3>Вход на эту сессию</h3>
       <p>Для проверки входа сервер игры получит подписанные данные Telegram, включая номер аккаунта и поля профиля. В базе останется служебный код аккаунта.</p>
       <p>При обновлении мира отправляются ходы этой истории. Текст письма, закладки и остальные жизни остаются на устройстве. После выхода из мира сервер удалит твою историю. Без активности мир хранится 90 дней.</p>
-      <p>Участники видят игровой псевдоним, возраст, пол и страну рождения. Публикация очков добровольна. Результаты дня видны семь дней.</p>
+      <p>Участники видят игровой псевдоним, возраст, пол и страну рождения. Публикация очков добровольна. Результаты дня видны семь дней. Удалённые данные могут сохраняться в резервных копиях ещё семь суток.</p>
       <p><a href="privacy.html" target="_blank" rel="noopener noreferrer">Конфиденциальность</a> · ${esc(new URL(SERVICE_URL).hostname)}</p>
       </div>`,{icon:'globe',back,bottom:btn('city-login','Согласиться и войти','check','btn primary fill')});
   }
@@ -15197,7 +15199,7 @@ const Online=(()=>{
           'Опубликовать',()=>send({op,day:scoreDay,steps:Town.clean(candidate.r.steps)},scores),false,'city-board:'+scoreDay);break;
       }
       case 'withdraw':return send({op,day:scoreDay},scores);
-      case 'forget':confirmAction('Удалить все данные онлайн?','Все твои серверные истории, встречи и очки будут удалены. Записи в дневниках друзей, локальные и облачные копии останутся.',
+      case 'forget':confirmAction('Удалить все данные онлайн?','Все твои серверные истории, встречи и очки будут удалены. Записи в дневниках друзей, локальные и облачные копии останутся. Серверные резервные копии обновляются за семь суток.',
         'Удалить',()=>send({op},directory),true,'city-list');break;
     }
   }
